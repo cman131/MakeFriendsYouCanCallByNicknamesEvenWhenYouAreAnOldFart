@@ -18,7 +18,9 @@ function fetchJson(url) {
       res.on('end', () => {
         const body = Buffer.concat(chunks).toString('utf8');
         if (res.statusCode !== 200) {
-          return reject(new Error(`Scryfall ${res.statusCode}: ${body.slice(0, 200)}`));
+          const err = new Error(`Scryfall ${res.statusCode}: ${body.slice(0, 200)}`);
+          err.statusCode = res.statusCode;
+          return reject(err);
         }
         try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
       });
@@ -38,21 +40,36 @@ async function getLatestSets() {
   return selectLatestSets(data, new Date().toISOString().slice(0, 10));
 }
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Scryfall only sets `booster: true` once a set's collation is known; brand-new sets
+// have it false everywhere. Use the flag when present, otherwise the whole set.
+function selectBoosterPool(cards) {
+  const flagged = cards.filter(c => c.booster);
+  return flagged.length ? flagged : cards;
+}
+
+const sleep = ms =>new Promise(resolve => setTimeout(resolve, ms));
 let cache = { code: null, cards: [] }; // only the most recent set is kept
 
 async function getBoosterCards(setCode) {
   if (cache.code === setCode) return cache.cards;
   const cards = [];
-  let url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`e:${setCode} is:booster`)}&unique=prints`;
+  // unique=cards: one print per card, so alt-art/borderless variants can't duplicate a card in a pack
+  let url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(`e:${setCode}`)}&unique=cards`;
   while (url) {
-    const page = await fetchJson(url);
+    let page;
+    try {
+      page = await fetchJson(url);
+    } catch (e) {
+      if (e.statusCode === 404) break; // Scryfall 404s when a search matches no cards
+      throw e;
+    }
     cards.push(...page.data);
     url = page.has_more ? page.next_page : null;
     if (url) await sleep(PAGE_DELAY_MS);
   }
-  cache = { code: setCode, cards };
-  return cards;
+  const pool = selectBoosterPool(cards);
+  cache = { code: setCode, cards: pool };
+  return pool;
 }
 
-module.exports = { fetchJson, selectLatestSets, getLatestSets, getBoosterCards };
+module.exports = { fetchJson, selectLatestSets, selectBoosterPool, getLatestSets, getBoosterCards };

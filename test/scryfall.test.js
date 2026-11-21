@@ -1,6 +1,16 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { selectLatestSets } = require('../config/scryfall');
+const { selectLatestSets, selectBoosterPool } = require('../config/scryfall');
+
+test('selectBoosterPool keeps only booster-flagged cards when the set has any', () => {
+  const cards = [{ id: 'a', booster: true }, { id: 'b', booster: false }, { id: 'c', booster: true }];
+  assert.deepStrictEqual(selectBoosterPool(cards).map(c => c.id), ['a', 'c']);
+});
+
+test('selectBoosterPool keeps every card when Scryfall has no booster flags yet', () => {
+  const cards = [{ id: 'a', booster: false }, { id: 'b', booster: false }];
+  assert.deepStrictEqual(selectBoosterPool(cards).map(c => c.id), ['a', 'b']);
+});
 
 const sets = [
   { code: 'old', set_type: 'expansion', released_at: '2026-01-01', digital: false },
