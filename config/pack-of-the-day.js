@@ -1,29 +1,12 @@
-const https = require('https');
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
+const { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
 const { getCollection } = require('./db');
+const { getLatestSets, getBoosterCards } = require('./scryfall');
+const { buildPlayBooster, canBuildBooster } = require('./booster');
+const { renderPackImage } = require('./pack-image');
 
-function fetchText(url) {
-  return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'Accept': 'text/html' } }, (res) => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        fetchText(res.headers.location).then(resolve).catch(reject);
-        res.resume();
-        return;
-      }
-      const chunks = [];
-      res.on('data', chunk => chunks.push(chunk));
-      res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-      res.on('error', reject);
-    }).on('error', reject);
-  });
-}
-
-const CUBE_ID = 'c0510d57-2efa-4df3-9df8-22bde1e0e08f';
 const CHANNEL_IDS = ['1516781329633509396']; // 368545752580096011 #card-games pandaplaza
-
-function randomSeed() {
-  return Math.floor(Math.random() * (9999999999999 - 1000000000000 + 1)) + 1000000000000;
-}
+const MAX_SET_CANDIDATES = 5;
+const PACK_COLUMNS = 5;
 
 const LABEL_FILTER = new Set(['a', 'an', 'the', 'of', 'to', 'and', 'or', 'in', 'on', 'at', 'for', 'with']);
 
@@ -43,10 +26,11 @@ function getButtonLabel(pick, cardNames) {
 }
 
 function buildPackRows(cardNames) {
+  const count = cardNames?.size || 15; // 15 keeps old cube-pack sessions rendering as 3x5
   const rows = [];
-  for (let r = 1; r <= 3; r++) {
+  for (let r = 1; (r - 1) * PACK_COLUMNS < count; r++) {
     const row = new ActionRowBuilder();
-    for (let c = 1; c <= 5; c++) {
+    for (let c = 1; c <= PACK_COLUMNS && (r - 1) * PACK_COLUMNS + c <= count; c++) {
       const pick = `${r}-${c}`;
       row.addComponents(
         new ButtonBuilder()
@@ -139,71 +123,62 @@ async function buildUserStatsEmbed(userId) {
     );
 }
 
-const excludedCards = ['swords to plowshares'];
-const MAX_PACK_ATTEMPTS = 20;
-async function fetchPackCards(seed) {
-  const cardNames = new Map();
-  const cards = [];
-  try {
-    const html = await fetchText(`https://cubecobra.com/cube/samplepack/${CUBE_ID}/${seed}`);
-    const match = html.match(/window\.reactProps\s*=\s*([\s\S]*?);\s*<\/script>/);
-    if (!match) return { cardNames, cards };
-    const props = JSON.parse(match[1].replace(/:\s*undefined\b/g, ':null'));
-    (props.pack ?? []).forEach((card, i) => {
-      const row = Math.floor(i / 5) + 1;
-      const col = (i % 5) + 1;
-      const pick = `${row}-${col}`;
-      const name = card.details?.name ?? card.name;
-      if (name) cardNames.set(pick, name);
-      cards.push({
-        pick,
-        name: name ?? null,
-        color_identity: card.details?.color_identity,
-        scryfall_id: card.details?.scryfall_id,
-        cmc: card.details?.cmc,
-        type: card.details?.type,
-      });
-    });
-  } catch (e) {
-    console.error(`Failed to fetch pack card names: ${e}`);
+function toPackCards(cards) {
+  return cards.map((card, i) => ({
+    pick: `${Math.floor(i / PACK_COLUMNS) + 1}-${(i % PACK_COLUMNS) + 1}`,
+    name: card.name,
+    color_identity: card.color_identity,
+    scryfall_id: card.id,
+    cmc: card.cmc,
+    type: card.type_line,
+    rarity: card.rarity,
+  }));
+}
+
+// Newest eligible set that actually has enough cards on Scryfall yet.
+async function pickLatestSet() {
+  const sets = await getLatestSets();
+  for (const set of sets.slice(0, MAX_SET_CANDIDATES)) {
+    const cards = await getBoosterCards(set.code);
+    if (canBuildBooster(cards)) return { set, cards };
   }
-  return { cardNames, cards };
+  return null;
 }
 
 async function postPackToChannel(channel) {
-  let seed, imageUrl, baseContent, cardNames, cards;
-  let packFound = false;
-
-  for (let attempt = 0; attempt < MAX_PACK_ATTEMPTS; attempt++) {
-    seed = randomSeed();
-    imageUrl = `https://cubecobra.com/cube/samplepackimage/${CUBE_ID}/${seed}`;
-    baseContent = `New day, new pack!\nWhat is your pack 1 pick 1?\n\n${imageUrl}`;
-    ({ cardNames, cards } = await fetchPackCards(seed));
-
-    if (cardNames.size === 0) continue;
-
-    const hasExcluded = [...cardNames.values()].some(
-      name => excludedCards.includes(name.toLowerCase().replace(/\s+/g, ' ').trim())
-    );
-    if (!hasExcluded) {
-      packFound = true;
-      break;
+  let set, boosterCards;
+  try {
+    const found = await pickLatestSet();
+    if (!found) {
+      console.error('postPackToChannel: no eligible set with a buildable booster');
+      return;
     }
-  }
-
-  if (!packFound) {
-    console.error(`postPackToChannel: no valid pack after ${MAX_PACK_ATTEMPTS} attempts`);
+    set = found.set;
+    boosterCards = buildPlayBooster(found.cards);
+  } catch (e) {
+    console.error(`postPackToChannel: failed to build pack: ${e}`);
     return;
   }
 
-  const rows = buildPackRows(cardNames);
-  const msg = await channel.send({ content: baseContent, components: rows });
+  const cards = toPackCards(boosterCards);
+  const cardNames = new Map(cards.map(c => [c.pick, c.name]));
+  let baseContent = `New day, new pack! - ${set.name} (${set.code.toUpperCase()})\nWhat is your pack 1 pick 1?`;
+  const files = [];
+
+  try {
+    files.push(new AttachmentBuilder(await renderPackImage(boosterCards), { name: 'pack.png' }));
+  } catch (e) {
+    console.error(`postPackToChannel: image render failed, posting text list: ${e}`);
+    baseContent += '\n\n' + cards.map(c => `${c.pick}: ${c.name}`).join('\n');
+  }
+
+  const msg = await channel.send({ content: baseContent, files, components: buildPackRows(cardNames) });
   await getCollection('packSessions').insertOne({
     messageId: msg.id,
     channelId: channel.id,
-    cubeId: CUBE_ID,
-    seed,
-    imageUrl,
+    setCode: set.code,
+    setName: set.name,
+    imageUrl: msg.attachments.first()?.url ?? null,
     baseContent,
     postedAt: new Date(),
     cards,
