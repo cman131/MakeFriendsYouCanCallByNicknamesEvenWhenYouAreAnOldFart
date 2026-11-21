@@ -17,7 +17,8 @@
     "node-schedule": "^2.1.1",
     "querystring": "^0.2.1",
     "r2": "^2.0.1",
-    "rss-parser": "^3.13.0"
+    "rss-parser": "^3.13.0",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
