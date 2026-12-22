@@ -1,14 +1,28 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { buildPages, buildComponents, parseCustomId, HELP_ALIASES } = require('../config/help');
+const {
+  buildPages,
+  buildComponents,
+  parseCustomId,
+  HELP_ALIASES,
+  HELP_DESCRIPTION,
+  MAX_DESCRIPTION,
+} = require('../config/help');
 
 function makeCommands(n) {
   const commands = {};
-  for (let i = 0; i < n; i++) {
+  // Inserted in reverse so the sorting in buildPages is actually exercised.
+  for (let i = n - 1; i >= 0; i--) {
     commands[`cmd${String(i).padStart(2, '0')}`] = { description: `desc ${i}`, invoke: () => {} };
   }
-  HELP_ALIASES.forEach(a => { commands[a] = { description: 'Get the list of commands available.', invoke: () => {} }; });
+  HELP_ALIASES.forEach(a => { commands[a] = { description: HELP_DESCRIPTION, invoke: () => {} }; });
   return commands;
+}
+
+function namesOf(pages) {
+  return pages
+    .flatMap(p => p.data.description.split('\n'))
+    .map(line => /^\*\*!([^*]+)\*\*/.exec(line)[1]);
 }
 
 test('buildPages sorts, paginates by 10, and shows page footer', () => {
@@ -20,26 +34,43 @@ test('buildPages sorts, paginates by 10, and shows page footer', () => {
   const lines = pages[0].data.description.split('\n');
   assert.strictEqual(lines.length, 10);
   assert.ok(lines[0].startsWith('**!cmd00**'));
+  // 'help' sorts after every cmdNN, so it is the last entry on the final page
+  const lastPage = pages[2].data.description.split('\n');
+  assert.ok(lastPage[lastPage.length - 1].startsWith('**!help**'));
+});
+
+test('buildPages orders entries by command name with help placed by name', () => {
+  const commands = {
+    zzz: { description: 'z', invoke: () => {} },
+    b: { description: 'b', invoke: () => {} },
+    a2: { description: 'a2', invoke: () => {} },
+    'a-b': { description: 'a-b', invoke: () => {} },
+    a: { description: 'a', invoke: () => {} },
+  };
+  const pages = buildPages(commands, 10);
+  assert.deepStrictEqual(namesOf(pages), ['a', 'a-b', 'a2', 'b', 'help', 'zzz']);
 });
 
 test('buildPages collapses help aliases into one entry', () => {
   const pages = buildPages(makeCommands(3), 10);
   const text = pages.map(p => p.data.description).join('\n');
-  assert.strictEqual((text.match(/Get the list of commands available/g) || []).length, 1);
+  assert.strictEqual(text.split(HELP_DESCRIPTION).length - 1, 1);
   assert.ok(text.includes('**!help**'));
   assert.ok(text.includes('!commands'));
 });
 
-test('buildPages truncates long descriptions', () => {
+test('buildPages truncates long descriptions to MAX_DESCRIPTION', () => {
   const commands = { long: { description: 'x'.repeat(500), invoke: () => {} } };
   const [page] = buildPages(commands, 10);
   const line = page.data.description.split('\n').find(l => l.startsWith('**!long**'));
-  assert.ok(line.length < 260);
+  assert.ok(line.length <= '**!long**: '.length + MAX_DESCRIPTION);
   assert.ok(line.includes('…'));
 });
 
-test('buildPages always returns at least one page', () => {
-  assert.strictEqual(buildPages({}, 10).length, 1);
+test('buildPages with no commands still returns one page holding only the help entry', () => {
+  const pages = buildPages({}, 10);
+  assert.strictEqual(pages.length, 1);
+  assert.deepStrictEqual(namesOf(pages), ['help']);
 });
 
 test('buildComponents disables Prev on first and Next on last page', () => {
@@ -49,6 +80,12 @@ test('buildComponents disables Prev on first and Next on last page', () => {
   const last = buildComponents(2, 3, '123').components;
   assert.strictEqual(last[0].data.disabled, false);
   assert.strictEqual(last[1].data.disabled, true);
+});
+
+test('buildComponents disables both buttons when there is a single page', () => {
+  const [prev, next] = buildComponents(0, 1, '1').components;
+  assert.strictEqual(prev.data.disabled, true);
+  assert.strictEqual(next.data.disabled, true);
 });
 
 test('buildComponents customIds are unique and round-trip', () => {

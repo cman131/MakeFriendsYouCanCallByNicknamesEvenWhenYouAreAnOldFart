@@ -1,6 +1,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
 
 const HELP_ALIASES = ['help', 'commands', 'commandlist', 'man'];
+const HELP_DESCRIPTION = 'Get the list of commands available.';
 const PER_PAGE = 10;
 const MAX_DESCRIPTION = 200;
 
@@ -8,26 +9,31 @@ function truncate(text) {
   return text.length > MAX_DESCRIPTION ? text.slice(0, MAX_DESCRIPTION - 1) + '…' : text;
 }
 
+function byName(a, b) {
+  return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+}
+
 function buildEntries(commands) {
   const entries = [];
-  for (const name of Object.keys(commands).sort()) {
+  for (const name of Object.keys(commands)) {
     if (HELP_ALIASES.includes(name)) continue;
-    entries.push(`**!${name}**: ${truncate(commands[name].description)}`);
+    entries.push({ name, text: `**!${name}**: ${truncate(commands[name].description ?? '')}` });
   }
   const others = HELP_ALIASES.filter(a => a !== 'help').map(a => `!${a}`).join(', ');
-  entries.push(`**!help** (also ${others}): ${truncate('Get the list of commands available.')}`);
-  return entries.sort((a, b) => a.localeCompare(b));
+  entries.push({ name: 'help', text: `**!help** (also ${others}): ${HELP_DESCRIPTION}` });
+  entries.sort(byName);
+  return entries.map(e => e.text);
 }
 
 function buildPages(commands, perPage = PER_PAGE) {
   const entries = buildEntries(commands);
-  const total = Math.max(1, Math.ceil(entries.length / perPage));
+  const total = Math.ceil(entries.length / perPage);
   const pages = [];
   for (let i = 0; i < total; i++) {
     pages.push(
       new EmbedBuilder()
         .setTitle('Available commands')
-        .setDescription(entries.slice(i * perPage, (i + 1) * perPage).join('\n') || 'No commands.')
+        .setDescription(entries.slice(i * perPage, (i + 1) * perPage).join('\n'))
         .setFooter({ text: `Page ${i + 1}/${total}` })
     );
   }
@@ -54,4 +60,4 @@ function parseCustomId(customId) {
   return m ? { ownerId: m[1], page: Number(m[2]) } : null;
 }
 
-module.exports = { HELP_ALIASES, buildPages, buildComponents, parseCustomId };
+module.exports = { HELP_ALIASES, HELP_DESCRIPTION, MAX_DESCRIPTION, buildPages, buildComponents, parseCustomId };
