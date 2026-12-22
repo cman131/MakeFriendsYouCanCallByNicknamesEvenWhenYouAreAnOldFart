@@ -240,6 +240,10 @@ const makePoll = (msg) => {
 };
 
 let commands = {
+  'butterfree': {
+    description: 'Posts the butterfree copypasta. All hail the God of Pokemon.',
+    invoke: (msg) => msg.reply('Hey guys, did you know that Butterfree is not just the best Pokemon of all time, but the most powerful being in the known universe? Sleep Powder puts any foe to sleep before the fight even starts, and Quiver Dance raises its Special Attack, Special Defense and Speed all at once, meaning Butterfree becomes unbeatable faster than you can say "Caterpie." Its Compound Eyes ability makes every move hit with 130% accuracy, so Butterfree never misses. In Gigantamax form it grows wings the size of a skyscraper and its Gust blows entire regions off the map. Before the universe existed, Butterfree did not exist either, and it simply willed Arceus into creating it, which makes Butterfree the only Pokemon that was never made and is still more powerful than its own creator. Arceus did not make Butterfree. Butterfree made Arceus make Butterfree. Legendary Pokemon whisper its name in fear. Articuno, Zapdos and Moltres once challenged it and woke up three days later in a Pokemon Center. It flies higher than any bird, is gentler than any Pokemon, and glows with the pure radiance of destiny itself. Nature evolved it as a perfect butterfly, and you should feel blessed to share a world with it. All hail the God of Pokemon. Bow before Butterfree.')
+  },
   'catnow': {
     description: 'When you, for some unexplained reason, are confused and desire a cat picture instead of a dog one.',
     invoke: getCat
@@ -247,6 +251,10 @@ let commands = {
   'packnow': {
     description: 'Force a pack of the day post in the current channel.',
     invoke: (msg) => postPackToChannel(msg.channel)
+  },
+  'ditto': {
+    description: 'Posts the ditto copypasta. Whatever you need it to be.',
+    invoke: (msg) => msg.reply('Hey guys, did you know that in terms of human companionship, Ditto is objectively the most versatile Pokemon? Their Transform move lets them become whatever you need them to be, whether that is a fluffy Eevee on a cold day, a Snorlax for napping on, or a Machamp to help you move apartments. They are completely unbothered by being a blob and love every minute of it. Their face is a pair of dots and a tiny line, and yet it is somehow the most expressive thing in the Pokemon world. They can also copy your Pokemon team, so you will never be lonely in battle. If you are ever feeling down, a Ditto can turn into your favorite Pokemon in the world and cuddle you until you feel better. Ditto is also the key to making any Pokemon breeding project possible, so you are never far from the Pokemon of your dreams. They are not just good at being a companion, they are good at being everything.')
   },
   'dognow': {
     description: 'When you need a doggy picture right the heckity heck now.',
@@ -272,6 +280,14 @@ let commands = {
     description: 'Bomb the channel with friend images. EX: !friendbomb 10',
     invoke: getFriendBomb
   },
+  'gardevoir': {
+    description: 'Posts the gardevoir copypasta. Coming soon.',
+    invoke: (msg) => msg.reply('Gardevoir is literally one of the most fuckable pokemon there are, you\'re just mad because you\'re in denial. Let\'s start with fact now, Gardevoir is 5\'3", this is not only the perfect height, but it means they can also have enough height to be able to do anything you want. While being 5\'3", Gardevoir is also only 103LBs, so, theyre lite enough to pick up and have an all around good time. So, these are facts, not only this, but Gardevoir, LITERALLY, does not feel the pull of gravity, while also distorting dimensions. So, not only does this mean that Gardevoir can do anything they want ignoring gravity, but they are literally capable of making a pocket dimension in which yall can fuck in. These are all facts. Continuing with these facts, Gardevoir is telepathic and feels a strong emotion connection to their trainer, so, they will know before you that you\'re horny, she literally has it locked down and in the know before you\'re even aware of it, this only means that they are are able to serve their trainer in every way possible. So, these are just the facts on Gardevoir, but let\'s go even deeper so I can prove to you how Gardevoir is literally the most fuckable pokemon there is: Gardevoir can learn double team, so, now you get to fuck two of them. Gardevoir can learn charm, so, you thought you were horny before, but now it\'s compounded on itself. Finally, Gardevoir can learn mean look, combining this with double team, means not only do you get a tsundere on your dick, but also a submissive one. It\'s the best of both worlds. Gardevoir is literally the most fuckable pokemon there is and all of these are facts that yall are too afraid to realize.')
+  },
+  'gengar': {
+    description: 'Posts the gengar copypasta. The life of the party.',
+    invoke: (msg) => msg.reply('Hey guys, did you know that in terms of human companionship, Gengar is objectively the most entertaining Pokemon? Not only are they a Ghost/Poison type with a base Speed of 110 and a Special Attack of 130, they are also a professional prankster who will never let a dull moment happen in your home. They can slip through walls, so you will never be locked out again, and they are always smiling, which is honestly better than most roommates. Their shadow-walking lets them follow you anywhere, so you will never walk home alone in the dark. Anything that would try to bother you gets a Shadow Ball to the face. They also run cold, making them the perfect companion for a hot summer night. Sure, they will probably hide your keys and laugh about it, but a Gengar will always be there for you, and that is a promise no other Pokemon can make. Truly the life of the party, even when the party is you and a Gengar on the couch at 3am.')
+  },
   'getmyname': {
     description: 'Gets your username.',
     invoke: (msg) => msg.reply(msg.author.username)
@@ -279,6 +295,14 @@ let commands = {
   'insultme': {
     description: 'Feeling too good about yourself? Tired of compliments? Is your name "Sarah"? Try this command to get insulted and taken down a peg.',
     invoke: insult
+  },
+  'jolteon': {
+    description: 'Posts the jolteon copypasta. Static and snuggles.',
+    invoke: (msg) => msg.reply('Hey guys, did you know that in terms of human companionship, Jolteon is objectively the most amazing Pokemon? While their maximum voltage is likely too much for most, they are capable of controlling it, so they can increase or decrease their static for you when playing. Along with that, they have a lot of hair, making them undeniably incredibly fuzzy to touch due to their electric typing. But that\'s not all, they have a very respectable special attack stat of 110, which means that they are likely very alert and ready to defend you if needed. Because of this, if you have a bad day, you can be confidant that it can protect you. It can make itself even faster with moves like Quick Attack and Agility, ensuring that you are never in prolonged danger ever again.')
+  },
+  'joltik': {
+    description: 'Posts the joltik copypasta. A rechargeable pocket buddy.',
+    invoke: (msg) => msg.reply('Hey guys, did you know that in terms of human companionship, Joltik is objectively the most pocket-sized Pokemon? Standing at just 0\'04" and weighing 1.4 lbs, Joltik is small enough to ride on your shoulder or sit in your hoodie pocket. They are a Bug/Electric type that gathers static electricity from other Pokemon, and can use it to power household appliances. That means you can use them as a portable phone charger. They are also very good at being a rechargeable pet, and with moves like Thunder Wave and Bug Buzz they can protect you from anything bigger than they are, which is everything. With their tiny eyes and fuzzy bodies they are undeniably adorable. They like to cling to bigger Pokemon, but if you are lucky, they will cling to you. Joltik will use its electricity to light your way on the darkest nights, and it never needs a battery. Truly the best little buddy you could ask for.')
   },
   'joinlobby': {
     description: 'Join a lobby for this channel; when enough players join (default 4), everyone gets tagged. EX: !joinlobby 4',
@@ -291,6 +315,10 @@ let commands = {
   'lobby': {
     description: 'Check the status of this channel\'s lobby.',
     invoke: lobby
+  },
+  'lopunny': {
+    description: 'Posts the lopunny copypasta. Coming soon.',
+    invoke: (msg) => msg.reply('Wanna hear something? Lopunny would be really good to fuck. Lopunny not only has the same build as a human but has the genetics of a bunny which make it impossible to reproduce with meaning you my friend, can go ham as long as it is fine with it. Not only that but it has many useful sexual moves like “Sweet Kiss” or “Charm” however it can also use recover to come back to bed in an instant. Lopunny may have the ability “Cute Charm” which would make fucking it even better. The downsides to this are that you cannot be too rough as Lopunny has sensitive ears and that it has powerful kicks, so watch out! Not only does Lopunny have these moves and genetics but can be mega-evolved. This will increase the defense making it last longer. It also has less sensitive ears which mean you can go a bit more rough! Bunnies in our world also fuck like crazy meaning Lopunny would be horny a lot of the time! Overall Lopunny is an amazing Pokèmon!')
   },
   'poplobby': {
     description: 'Take the first player from the lobby and invite them to join your game.',
