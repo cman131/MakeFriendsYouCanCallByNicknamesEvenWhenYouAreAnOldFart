@@ -7,6 +7,8 @@ const {
   HELP_ALIASES,
   HELP_DESCRIPTION,
   MAX_DESCRIPTION,
+  invokeHelp,
+  handleHelpPage,
 } = require('../config/help');
 
 function makeCommands(n) {
@@ -94,4 +96,78 @@ test('buildComponents customIds are unique and round-trip', () => {
   assert.deepStrictEqual(parseCustomId(prev.data.custom_id), { ownerId: '123', page: 0 });
   assert.deepStrictEqual(parseCustomId(next.data.custom_id), { ownerId: '123', page: 2 });
   assert.strictEqual(parseCustomId('pack_vote_1'), null);
+});
+
+test('invokeHelp starts a thread and posts page 1 with buttons', async () => {
+  const sent = [];
+  const thread = { send: async (p) => sent.push(p) };
+  let threadOpts;
+  const msg = {
+    author: { id: '42' },
+    member: { displayName: 'Conor' },
+    startThread: async (o) => { threadOpts = o; return thread; },
+    reply: async () => { throw new Error('should not reply'); },
+  };
+  await invokeHelp(msg, makeCommands(24));
+  assert.strictEqual(threadOpts.name, 'Help for Conor');
+  assert.strictEqual(threadOpts.autoArchiveDuration, 60);
+  assert.strictEqual(sent.length, 1);
+  assert.strictEqual(sent[0].embeds[0].data.footer.text, 'Page 1/3');
+  assert.strictEqual(sent[0].components.length, 1);
+});
+
+test('invokeHelp falls back to the author username when member is null', async () => {
+  let threadOpts;
+  const msg = {
+    author: { id: '42', username: 'conor_u' },
+    member: null,
+    startThread: async (o) => { threadOpts = o; return { send: async () => {} }; },
+    reply: async () => { throw new Error('should not reply'); },
+  };
+  await invokeHelp(msg, makeCommands(3));
+  assert.strictEqual(threadOpts.name, 'Help for conor_u');
+});
+
+test('invokeHelp replies with a short error when thread creation fails', async () => {
+  const replies = [];
+  const msg = {
+    author: { id: '42' },
+    member: null,
+    startThread: async () => { throw new Error('nope'); },
+    reply: async (t) => replies.push(t),
+  };
+  await invokeHelp(msg, makeCommands(24));
+  assert.strictEqual(replies.length, 1);
+  assert.ok(replies[0].length < 200);
+});
+
+function makeInteraction(customId, userId) {
+  const calls = {};
+  return {
+    customId,
+    user: { id: userId },
+    reply: async (p) => { calls.reply = p; },
+    update: async (p) => { calls.update = p; },
+    calls,
+  };
+}
+
+test('handleHelpPage rejects non-owners ephemerally', async () => {
+  const i = makeInteraction('help_42_1_n', '99');
+  await handleHelpPage(i, makeCommands(24));
+  assert.strictEqual(i.calls.update, undefined);
+  assert.ok(i.calls.reply.content.includes("isn't your help menu"));
+  assert.strictEqual(i.calls.reply.ephemeral, true);
+});
+
+test('handleHelpPage updates to the requested page for the owner', async () => {
+  const i = makeInteraction('help_42_1_n', '42');
+  await handleHelpPage(i, makeCommands(24));
+  assert.strictEqual(i.calls.update.embeds[0].data.footer.text, 'Page 2/3');
+});
+
+test('handleHelpPage clamps out-of-range pages', async () => {
+  const i = makeInteraction('help_42_99_n', '42');
+  await handleHelpPage(i, makeCommands(24));
+  assert.strictEqual(i.calls.update.embeds[0].data.footer.text, 'Page 3/3');
 });
