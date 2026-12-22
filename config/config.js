@@ -242,6 +242,18 @@ const makePoll = (msg) => {
 };
 
 let commands = {
+  'absol': {
+    description: 'Posts the absol copypasta in spoiler tags. Explicit, so use with care.',
+    invoke: (msg) => msg.reply('|| TBD ||')
+  },
+  'braixen': {
+    description: 'Posts the braixen copypasta in spoiler tags. Explicit, so use with care.',
+    invoke: (msg) => msg.reply('|| TBD ||')
+  },
+  'zamazenta': {
+    description: 'Posts the zamazenta copypasta in spoiler tags. Explicit, so use with care.',
+    invoke: (msg) => msg.reply('|| TBD ||')
+  },
   'butterfree': {
     description: 'Posts the butterfree copypasta. All hail the God of Pokemon.',
     invoke: (msg) => msg.reply('Hey guys, did you know that Butterfree is not just the best Pokemon of all time, but the most powerful being in the known universe? Sleep Powder puts any foe to sleep before the fight even starts, and Quiver Dance raises its Special Attack, Special Defense and Speed all at once, meaning Butterfree becomes unbeatable faster than you can say "Caterpie." Its Compound Eyes ability makes every move hit with 130% accuracy, so Butterfree never misses. In Gigantamax form it grows wings the size of a skyscraper and its Gust blows entire regions off the map. Before the universe existed, Butterfree did not exist either, and it simply willed Arceus into creating it, which makes Butterfree the only Pokemon that was never made and is still more powerful than its own creator. Arceus did not make Butterfree. Butterfree made Arceus make Butterfree. Legendary Pokemon whisper its name in fear. Articuno, Zapdos and Moltres once challenged it and woke up three days later in a Pokemon Center. It flies higher than any bird, is gentler than any Pokemon, and glows with the pure radiance of destiny itself. Nature evolved it as a perfect butterfly, and you should feel blessed to share a world with it. All hail the God of Pokemon. Bow before Butterfree.')
