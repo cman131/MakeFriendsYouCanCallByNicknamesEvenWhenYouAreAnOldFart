@@ -6,6 +6,7 @@ const { postBannedRestricted } = require('./config/banned-restricted');
 const { connectDb } = require('./config/db');
 const config = require('./config/default');
 const { handleEventInterestAdd, handleEventInterestRemove, handleEventUpdate, handleEventDelete } = require('./config/event-forum');
+const { handleHelpPage } = require('./config/help');
 
 const client = new Client({
   intents: botIntents,
@@ -54,6 +55,8 @@ client.on('interactionCreate', (interaction) => {
   if (!interaction.isButton()) return;
   if (interaction.customId.startsWith('pack_vote_')) {
     handlePackVote(interaction).catch(e => console.error('Vote handler failed:', e));
+  } else if (interaction.customId.startsWith('help_')) {
+    handleHelpPage(interaction, commands).catch(e => console.error('Help handler failed:', e));
   }
 });
 

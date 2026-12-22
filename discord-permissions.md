@@ -12,7 +12,7 @@ Derived by auditing all Discord API calls across the codebase.
 |---|---|
 | View Channels | Read channels to detect `!commands` |
 | Send Messages | All `!commands` reply to channels; scheduled daily posts |
-| Send Messages in Threads | Messaging inside event forum threads |
+| Send Messages in Threads | Messaging inside event forum threads and !help threads |
 | Read Message History | `!editmessage` fetches a past message by ID to edit it |
 | Embed Links | `postBannedRestricted()` sends an embed message |
 | Add Reactions | `!poll` adds emoji reactions; `messageCreate` auto-reacts |
@@ -22,7 +22,7 @@ Derived by auditing all Discord API calls across the codebase.
 
 | Permission | Why It's Needed |
 |---|---|
-| Create Public Threads | `handleEventInterestAdd()` creates a forum thread per event |
+| Create Public Threads | `!help` starts a thread on the invoking message (also used by `handleEventInterestAdd()`) |
 | Manage Threads | `handleEventInterestAdd()` and `handleEventDelete()` delete forum threads |
 
 ### DMs
