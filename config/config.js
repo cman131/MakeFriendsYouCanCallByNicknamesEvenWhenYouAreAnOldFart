@@ -4,6 +4,7 @@ const config = require('./default');
 const r2 = require('r2');
 const { postPackToChannel } = require('./pack-of-the-day');
 const { HELP_ALIASES, invokeHelp } = require('./help');
+const { replyWithMessages } = require('./reply');
 
 const botIntents = [
   GatewayIntentBits.DirectMessages,
@@ -266,18 +267,12 @@ let commands = {
     invoke: editMessage
   },
   'eevee': {
-    description: 'Posts the eevee copypasta. Sent as several messages.',
-    invoke: async (msg) => {
-      const parts = [
+    description: 'Posts the eevee copypasta in a thread.',
+    invoke: (msg) => replyWithMessages(msg, [
       'Hey guys, did you know that in terms of tactical genius and apocalyptic destruction, Eevee is the most formidable—and uniquely singular—Pokémon for shaping the world?\nFar beyond his falsely marketed “cute” image, Eevee isn’t just a Dark/Fighting-type powerhouse—he is the only Eevee in existence. His status eclipses even that of traditional Legendaries. Often called a pseudo-legendary in battle discourse, Eevee is regarded in ancient religious texts—especially Christian-inspired ones—as a true Legendary: an aeonic force standing alongside divine myth.\nHe cannot breed. He cannot be cloned. He will never reproduce.\nHe is not a species.\nHe is an event.\nEevee is often described as the Pokémon universe’s equivalent of Shadow the Hedgehog—not because he is Shadow’s mirror, but because he plays the same role that Shadow does in Sonic’s world. Shadow may be the “ultimate lifeform,” but Eevee is the “ultimate Pokémon”—not in opposition to each other, but as counterparts born of different worlds.\nBoth are tragic antiheroes: cold, calculating, and violent when provoked, yet tethered by the memory of a failed mission to save someone they loved. For Shadow, that was Maria. For Eevee, it was Gary Oak—who Eevee was genetically engineered to cure of AIDS through Project Vee. Like Shadow, Eevee failed—and from that failure came something unstoppable.\nHe’s a Dark/Fighting-type organism with supplementary Ghost and Dragon affinities—not via classification, but through presence, aura, and dread. At full power, Eevee towers beyond physical dimensions, bending space and mass at will.',
       'Born aboard a space colony using volatile Voltorb DNA, Eevee was never meant to be a partner. He was engineered to be a cure, but became a weapon—a biological WMD. His hedgehog-like quills and cold demeanor aggressively reject any fox/rabbit/dog comparisons. He is the Dark Hedgehog Pokémon, in name, spirit, and ideology.\nHis expressions follow a disturbing consistency:\n* 60% cold and unreadable\n* 25% tight-lipped rage\n* 10% teeth-baring bloodlust\n* 5%... that twisted smirk. If you see it, it’s already over.\nUsing the seven Thunder Stones, Eevee accesses eight temporary transformation states, each a warped elemental distortion of his base form:\n* Vaporeon – Water/Fighting – Aquatic Dark Hedgehog Pokémon\n* Jolteon – Electric/Fighting – Electric Dark Hedgehog Pokémon\n* Flareon – Fire/Fighting – Fiery Dark Hedgehog Pokémon\n* Espeon – Psychic/Fighting – Psychic Dark Hedgehog Pokémon\n* Umbreon – Ghost/Fighting – Ghostly Dark Hedgehog Pokémon\n* Glaceon – Ice/Fighting – Icy Dark Hedgehog Pokémon\n* Leafeon – Grass/Fighting – Grassy Dark Hedgehog Pokémon\n* Sylveon – Fairy/Fighting – Mystical Dark Hedgehog Pokémon\nThese aren’t evolutions. They are combat-state distortions, collapsing once battle ends. His true form—Dark/Fighting—is vengeance personified, driven by logic, trauma, and cosmic rejection.\nEevee’s move set is not a toolbox. It’s an extinction menu:\nTeleport. Shadow Force. Psycho Cut. Judgement. Never-Ending Nightmare. Giga Impact.\nHe doesn’t fight.\nHe erases reality.\nWhen enraged, Eevee can:\n* Eradicate entire ecosystems\n* Shatter space-time\n* Cripple minds through psychological decay\n* Induce mass vomiting, nightmares, and ecological collapse',
       'He once imploded a Milotic through Aqua Ring feedback. He erased Celebi to undo ten years of forest. He sniped Meloetta mid-concert. On Christmas, he shattered a Vanilluxe into snowflake shards—a blasphemous joke against joy itself.\nGive him purified water or a brownie? He won’t thank you.\nHe’ll enter a dimensional frenzy that collapses universes.\nHe doesn’t evolve.\nHe transforms.\nHe doesn’t lose.\nHe recalculates.\nHis gender ratio is 100% male. There are no females. Eevee wasn’t born—he was built. A prototype. A final draft. When he dies, he takes his legacy with him. There will never be another.\n\n🔥 Echoes of Shadow’s Abilities\nEevee’s skillset is deeply reminiscent of Shadow the Hedgehog’s powers in Shadow Generations (2024). While Eevee is not Shadow’s literal reflection, his abilities match Shadow’s in scale and spectacle, reinforcing their roles as the respective “ultimate beings” of their franchises:\n* Temporal distortion akin to Chaos Control\n* Reality-warping strikes like Chaos Spear and Chaos Blast\n* Teleportation bursts like Chaos Snap\n* Form-shifting combat states similar to Doom Morph, Doom Wing, and Doom Surf\n* Apex transformation states, rivaling Super Shadow and Doom Shadow’s intensity\n\nShadow is not Eevee’s mirror. And Eevee is not Shadow’s clone.\nBut in personality, abilities, narrative importance, and role as an antihero rival, they are equivalents in every meaningful way.\nEevee is not just the ultimate Pokémon—\nHe is ultimate force. Ultimate failure. Ultimate reckoning.'
-      ];
-      await msg.reply(parts[0]);
-      for (const part of parts.slice(1)) {
-        await msg.channel.send(part);
-      }
-    }
+    ], { threadName: 'Eevee copypasta' })
   },
   'eventroundup': {
     description: 'Give a quick list of events happening this week.',
