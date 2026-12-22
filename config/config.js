@@ -254,6 +254,14 @@ let commands = {
     description: 'Force a pack of the day post in the current channel.',
     invoke: (msg) => postPackToChannel(msg.channel)
   },
+  'cinderace': {
+    description: 'Posts the cinderace copypasta in spoiler tags, in a thread. Explicit, so use with care.',
+    invoke: (msg) => replyWithMessages(msg, [
+      '|| TBD ||',
+      '|| TBD ||',
+      '|| TBD ||'
+    ], { threadName: 'Cinderace copypasta' })
+  },
   'ditto': {
     description: 'Posts the ditto copypasta. Whatever you need it to be.',
     invoke: (msg) => msg.reply('Hey guys, did you know that in terms of human companionship, Ditto is objectively the most versatile Pokemon? Their Transform move lets them become whatever you need them to be, whether that is a fluffy Eevee on a cold day, a Snorlax for napping on, or a Machamp to help you move apartments. They are completely unbothered by being a blob and love every minute of it. Their face is a pair of dots and a tiny line, and yet it is somehow the most expressive thing in the Pokemon world. They can also copy your Pokemon team, so you will never be lonely in battle. If you are ever feeling down, a Ditto can turn into your favorite Pokemon in the world and cuddle you until you feel better. Ditto is also the key to making any Pokemon breeding project possible, so you are never far from the Pokemon of your dreams. They are not just good at being a companion, they are good at being everything.')
