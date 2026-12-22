@@ -349,6 +349,14 @@ let commands = {
     description: 'Posts the sylveon copypasta. A wholesome reply to the flareon one.',
     invoke: (msg) => msg.reply('Hey guys, did you know that in terms of Human and Pokémon friendship, Sylveon is the most compatible Pokémon for humans? Not only are they super cute, they’re also a very empathetic fairy type. Sylveon are an average of 3"03\' tall and 51.8 pounds. this means they\'re optimal for giving a hug when you’re sad, and with their impressive Base stats for Special Defense and access to Psych Up you can be sure that it will be able to understand and help you through your stressful emotions. Due to their long ribbon-like feelers there\'s no doubt in my mind that any Sylveon hug would be a great source of comfort, and they emit a soothing aura to ensure your stress melts away. They can also learn the moves Disarming Voice and Growl, so it’ll easily know how to control its volume as to not alarm you. With their abilities Cute Charm and Pixilate they can easily bond with you and help make normal life feel vibrant. No other Pokémon comes close with this level of compatibility. Also, fun fact, if you make Sylveon some of its favorite food, it will always make a point to share some with you! Sylveon is literally built to be a good friend. Ungodly Special Defense stat + natural empathy means it can withstand even the most difficult day, depression, anxiety, or whatever, they’re always ready to be there for you.')
   },
+  'leafeon': {
+    description: 'Posts the leafeon copypasta. Coming soon.',
+    invoke: (msg) => msg.reply('TBD')
+  },
+  'umbreon': {
+    description: 'Posts the umbreon copypasta. Coming soon.',
+    invoke: (msg) => msg.reply('TBD')
+  },
   'upcomingevents': {
     description: 'Give a quick list of events coming in the next 7 days.',
     invoke: getUpcomingEvents
