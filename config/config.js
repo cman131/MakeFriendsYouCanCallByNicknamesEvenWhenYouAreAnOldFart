@@ -5,6 +5,7 @@ const r2 = require('r2');
 const { postPackToChannel } = require('./pack-of-the-day');
 const { HELP_ALIASES, invokeHelp } = require('./help');
 const { replyWithMessages } = require('./reply');
+const { pickRandomFriendImages } = require('./friend-images');
 
 const botIntents = [
   GatewayIntentBits.DirectMessages,
@@ -54,24 +55,28 @@ async function getAnimal(msg, animal) {
   await getApiCall(apiBaseUrl, queryParams, headers, response => msg.reply(response[0].url));
 }
 
-async function getFriendImage(msg) {
-  const apiBaseUrl = 'https://api.imgur.com/3/album/Vt944Ic/images';
-  const headers = {
-      'Authorization': `Client-ID ${config.IMGUR_API_KEY}`,
+async function sendFriendImages(msg, count) {
+  let urls;
+  try {
+    urls = await pickRandomFriendImages(count);
+  } catch (err) {
+    console.error('Could not load friend images:', err);
+    await msg.reply("Couldn't find any friends right now.");
+    return;
   }
-  await getApiCall(apiBaseUrl, {}, headers, images => {
-    msg.reply(images.data[Math.floor(Math.random() * images.data.length)].link);
-  });
+  for (const url of urls) {
+    await msg.reply(url);
+  }
+}
+
+async function getFriendImage(msg) {
+  await sendFriendImages(msg, 1);
 }
 
 async function getFriendBomb(msg) {
-  let count = msg.content.split(' ').length > 1 ? msg.content.split(' ')[1] ?? 10 : 10;
-  if (count > 10) {
-    count = 10;
-  }
-  for(let i = 0; i < count; i++) {
-    await getFriendImage(msg);
-  }
+  const requested = parseInt(msg.content.split(' ')[1], 10);
+  const count = Number.isNaN(requested) ? 10 : Math.min(Math.max(requested, 1), 10);
+  await sendFriendImages(msg, count);
 }
 
 async function getEventWeeklyRoundup(msg) {
